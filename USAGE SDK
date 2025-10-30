@@ -1,0 +1,190 @@
+Parfait ! Voici un **mini-guide d’intégration front-end** pour utiliser ton SDK NovaMail directement depuis ton front (React, Vue, Angular, ou Vanilla JS). Tout est basé sur `google.script.run`, qui appelle les fonctions côté serveur Apps Script.
+
+---
+
+## 1️⃣ Principes généraux
+
+* `google.script.run` permet d’appeler **une fonction côté serveur** depuis ton front.
+* `.withSuccessHandler(callback)` → callback si succès.
+* `.withFailureHandler(callback)` → callback si erreur.
+* Exemples d’usage :
+
+```js
+google.script.run
+  .withSuccessHandler(res => console.log("Résultat :", res))
+  .withFailureHandler(err => console.error("Erreur :", err))
+  .nomDeLaFonction(arg1, arg2);
+```
+
+---
+
+## 2️⃣ Gestion des destinataires
+
+### a) Import CSV texte
+
+```js
+const csvText = "Alice,alice@example.com\nBob,bob@example.com";
+google.script.run
+  .withSuccessHandler(list => console.log("Destinataires :", list))
+  .withFailureHandler(err => console.error(err))
+  .importCsv(csvText);
+```
+
+### b) Import depuis Google Sheet
+
+```js
+const fileId = "ID_DE_LA_SHEET";
+const sheetName = "Feuille1";
+google.script.run
+  .withSuccessHandler(list => console.log("Destinataires :", list))
+  .withFailureHandler(err => console.error(err))
+  .importFromSheet(fileId, sheetName);
+```
+
+---
+
+## 3️⃣ Gestion des templates
+
+### a) Sauvegarder un template
+
+```js
+google.script.run
+  .withSuccessHandler(template => console.log("Template sauvegardé :", template))
+  .withFailureHandler(err => console.error(err))
+  .saveTemplate("PromoAutomne", "Offre spéciale", "<p>Bonjour {{nom}}, voici notre offre !</p>");
+```
+
+### b) Charger un template
+
+```js
+google.script.run
+  .withSuccessHandler(template => console.log("Template chargé :", template))
+  .withFailureHandler(err => console.error(err))
+  .loadTemplate("PromoAutomne");
+```
+
+### c) Lister les templates
+
+```js
+google.script.run
+  .withSuccessHandler(list => console.log("Templates :", list))
+  .listTemplates();
+```
+
+### d) Supprimer un template
+
+```js
+google.script.run
+  .withSuccessHandler(res => console.log(res))
+  .deleteTemplate("PromoAutomne");
+```
+
+---
+
+## 4️⃣ Envoi d’emails
+
+### a) Envoi test à soi-même
+
+```js
+google.script.run
+  .withSuccessHandler(msg => console.log(msg))
+  .sendTestToMe("Sujet test", "<p>Bonjour {{nom}}!</p>", []);
+```
+
+### b) Envoi campagne directe
+
+```js
+const recipients = [{ nom: "Alice", email: "alice@example.com" }];
+const attachments = [
+  { name: "file.txt", base64: "dGVzdA==", mime: "text/plain" }
+];
+google.script.run
+  .withSuccessHandler(msg => console.log(msg))
+  .withFailureHandler(err => console.error(err))
+  .sendCampaign(recipients, "Sujet campagne", "<p>Bonjour {{nom}} !</p>", attachments);
+```
+
+---
+
+## 5️⃣ Planification de campagne
+
+### a) Planifier
+
+```js
+const sendAt = new Date(Date.now() + 3600 * 1000).toISOString(); // +1h
+google.script.run
+  .withSuccessHandler(res => console.log("Planifiée :", res))
+  .scheduleCampaign({
+    recipients: [{ nom: "Alice", email: "alice@example.com" }],
+    subject: "Campagne planifiée",
+    htmlBody: "<p>Bonjour {{nom}}</p>",
+    sendAt: sendAt
+  });
+```
+
+### b) Liste des campagnes planifiées
+
+```js
+google.script.run
+  .withSuccessHandler(list => console.log("Planifiées :", list))
+  .getScheduledCampaigns();
+```
+
+### c) Modifier la date planifiée
+
+```js
+google.script.run
+  .withSuccessHandler(res => console.log(res))
+  .updateScheduledDate("sched_UUID", new Date(Date.now()+7200*1000).toISOString());
+```
+
+### d) Supprimer une campagne planifiée
+
+```js
+google.script.run
+  .withSuccessHandler(res => console.log(res))
+  .deleteScheduledCampaign("sched_UUID");
+```
+
+---
+
+## 6️⃣ Historique
+
+### a) Récupérer l’historique complet
+
+```js
+google.script.run
+  .withSuccessHandler(data => console.log("Historique :", data))
+  .getHistoryData();
+```
+
+### b) Vider l’historique (optionnel / admin)
+
+```js
+google.script.run
+  .withSuccessHandler(() => console.log("Historique vidé"))
+  .clearHistorySheet();
+```
+
+### c) Afficher ID du fichier historique (debug)
+
+```js
+google.script.run
+  .withSuccessHandler(id => console.log("ID historique :", id))
+  .debugShowHistoryFileId();
+```
+
+---
+
+## ✅ Résumé d’intégration
+
+1. Déploie le **SDK NovaMail** dans Apps Script.
+2. Ton front appelle les fonctions via `google.script.run`.
+3. Toutes les fonctionnalités (import, templates, campagnes, planification, historique) sont accessibles.
+4. Aucun front-end supplémentaire n’est nécessaire pour utiliser ce SDK.
+
+---
+
+Si tu veux, je peux te **faire un mini fichier React/Vanilla complet** avec **un formulaire d’envoi et planification** utilisant toutes ces fonctions, prêt à copier-coller et tester.
+
+Veux‑tu que je fasse ça ?
